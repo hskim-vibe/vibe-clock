@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe Clock</title>
+  <style>
+    :root {
+      --bg0: #07080d;
+      --bg1: #0f1220;
+      --neon1: #8a5cff;
+      --neon2: #00e5ff;
+      --txt: #e8edff;
+      --sub: #9aa4c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--txt);
+      background:
+        radial-gradient(1200px 600px at 20% 10%, #1a1f38 0%, transparent 55%),
+        radial-gradient(1000px 700px at 80% 90%, #121a39 0%, transparent 60%),
+        linear-gradient(135deg, var(--bg0), var(--bg1));
+      overflow: hidden;
+    }
+
+    .glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(138, 92, 255, 0.16), transparent 35%),
+        radial-gradient(circle at 70% 75%, rgba(0, 229, 255, 0.14), transparent 35%);
+      filter: blur(10px);
+    }
+
+    .clock-wrap {
+      width: min(92vw, 760px);
+      border-radius: 28px;
+      padding: 36px 34px 28px;
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.09),
+        rgba(255, 255, 255, 0.03)
+      );
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px);
+    }
+
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: var(--sub);
+      margin-bottom: 14px;
+    }
+
+    .time {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-size: clamp(42px, 10vw, 96px);
+      line-height: 1.05;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      text-shadow:
+        0 0 10px rgba(138, 92, 255, 0.35),
+        0 0 24px rgba(0, 229, 255, 0.25);
+    }
+
+    .meta {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: clamp(13px, 2.2vw, 16px);
+      color: var(--sub);
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(4px);
+    }
+
+    .dots {
+      position: relative;
+      display: inline-block;
+      width: 0.6em;
+      text-align: center;
+      animation: blink 1.1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.22; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+
+  <main class="clock-wrap" aria-live="polite">
+    <div class="label">Digital Clock</div>
+    <div id="time" class="time">00<span class="dots">:</span>00<span class="dots">:</span>00</div>
+    <div class="meta">
+      <div id="date" class="chip">0000-00-00</div>
+      <div id="zone" class="chip">KST</div>
+    </div>
+  </main>
+
+  <script>
+    const timeEl = document.getElementById("time");
+    const dateEl = document.getElementById("date");
+    const zoneEl = document.getElementById("zone");
+
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function tick() {
+      const now = new Date();
+
+      const hh = pad(now.getHours());
+      const mm = pad(now.getMinutes());
+      const ss = pad(now.getSeconds());
+
+      timeEl.innerHTML = `${hh}<span class="dots">:</span>${mm}<span class="dots">:</span>${ss}`;
+
+      const dateFmt = new Intl.DateTimeFormat("ko-KR", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        weekday: "short",
+      }).format(now);
+
+      dateEl.textContent = dateFmt;
+
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+      zoneEl.textContent = zone;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
